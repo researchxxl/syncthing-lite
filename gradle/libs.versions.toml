@@ -3,7 +3,7 @@ kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
 android-gradle-plugin = "9.5.3"
 protobuf-lite = "4.36.2"
-protobuf-plugin = "0.10.0"
+protobuf-plugin = "0.10.1"
 ksp = "2.3.14"
 
 # Android SDK versions
