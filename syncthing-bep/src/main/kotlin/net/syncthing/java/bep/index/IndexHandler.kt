@@ -125,7 +125,7 @@ class IndexHandler(
                 logger.debug("Acquired folder information from the cluster configuration: {}.", folder)
                 for (deviceRecord in folderRecord.devicesList) {
                     val deviceId = DeviceId.fromHashData(deviceRecord.id.toByteArray())
-                    if (deviceRecord.indexId >= 0L && deviceRecord.maxSequence >= 0L) {
+                    if (deviceRecord.hasUsableIndexInfo()) {
                         val folderIndexInfo = UpdateIndexInfo.updateIndexInfoFromClusterConfig(transaction, folder, deviceId, deviceRecord.indexId, deviceRecord.maxSequence)
                         logger.debug("Acquired folder index information from the cluster configuration: {}.", folderIndexInfo)
                         updatedIndexInfos.add(folderIndexInfo)
@@ -190,3 +190,7 @@ class IndexHandler(
         private const val DEFAULT_INDEX_TIMEOUT: Long = 30
     }
 }
+
+internal fun BlockExchangeProtos.Device.hasUsableIndexInfo(): Boolean =
+    // index_id is uint64. Its high bit can make the JVM Long negative.
+    maxSequence >= 0L
