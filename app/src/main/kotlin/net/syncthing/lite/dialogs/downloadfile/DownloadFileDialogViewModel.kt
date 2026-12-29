@@ -6,12 +6,17 @@ import androidx.lifecycle.ViewModel
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
-import kotlinx.coroutines.MainScope
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import net.syncthing.lite.library.DownloadFileTask
 import net.syncthing.lite.library.LibraryHandler
-import org.apache.commons.io.FileUtils
+import java.io.OutputStream
 import java.io.File
 
 class DownloadFileDialogViewModel : ViewModel() {
@@ -72,15 +77,17 @@ class DownloadFileDialogViewModel : ViewModel() {
                         onComplete = { file ->
                             libraryHandler.stop()
 
-                            downloadJob = MainScope().launch {
+                            downloadJob = viewModelScope.launch {
                                 try {
                                     if (outputUri != null) {
-                                        contentResolver.openOutputStream(outputUri).use { outputStream ->
-                                            FileUtils.copyFile(file, outputStream)
+                                        exportFile(file) {
+                                            contentResolver.openOutputStream(outputUri)
                                         }
                                     }
 
-                                    statusInternal.postValue(DownloadFileStatusDone(file))
+                                    statusInternal.value = DownloadFileStatusDone(file)
+                                } catch (ex: CancellationException) {
+                                    throw ex
                                 } catch (ex: Exception) {
                                     Log.w(TAG, "downloading file failed", ex)
                                     statusInternal.postValue(DownloadFileStatusFailed)
@@ -108,5 +115,21 @@ class DownloadFileDialogViewModel : ViewModel() {
 
     fun cancel() {
         downloadJob?.cancel()
+    }
+}
+
+internal suspend fun exportFile(file: File, openDestination: () -> OutputStream?) {
+    withContext(Dispatchers.IO) {
+        checkNotNull(openDestination()) { "Could not open destination" }.use { output ->
+            file.inputStream().use { input ->
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val count = input.read(buffer)
+                    if (count == -1) break
+                    output.write(buffer, 0, count)
+                }
+            }
+        }
     }
 }
