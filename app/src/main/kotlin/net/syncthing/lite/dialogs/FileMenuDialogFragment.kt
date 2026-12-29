@@ -53,7 +53,8 @@ class FileMenuDialogFragment: BottomSheetDialogFragment() {
             ActivityResultContracts.StartActivityForResult()
         ) { result ->
             if (result.resultCode == AppCompatActivity.RESULT_OK) {
-                DownloadFileDialogFragment.newInstance(fileSpec, result.data!!.data!!).show(requireActivity().supportFragmentManager)
+                val destination = result.data?.data ?: return@registerForActivityResult
+                DownloadFileDialogFragment.newInstance(fileSpec, destination).show(requireActivity().supportFragmentManager)
                 dismiss()
             }
         }
