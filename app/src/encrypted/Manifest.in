@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="net.syncthing.encrypted" android:versionCode="6" android:versionName="0.1-preview">
+<uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+<application android:label="Encrypted fixture" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:debuggable="false" android:extractNativeLibs="true">
+<service android:name="net.syncthing.encrypted.AutoSync" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
+<activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity><provider android:name="net.syncthing.encrypted.PreviewProvider" android:authorities="net.syncthing.encrypted.preview" android:exported="false" android:grantUriPermissions="true"/></application></manifest>
