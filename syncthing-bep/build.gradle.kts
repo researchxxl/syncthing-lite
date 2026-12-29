@@ -10,6 +10,7 @@ java {
 }
 
 dependencies {
+    testImplementation(kotlin("test-junit"))
     api(project(":syncthing-core"))
     implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))
     implementation(project(":syncthing-relay-client"))
