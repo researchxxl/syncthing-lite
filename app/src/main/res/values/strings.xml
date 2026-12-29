@@ -60,6 +60,8 @@
     </string>
     <string name="dialog_file_save_as">Save as</string>
     <string name="dialog_file_delete">Delete</string>
+    <string name="dialog_delete_shared_title">Delete from shared folder?</string>
+    <string name="dialog_delete_shared_message">Folder: %1$s\nPath: %2$s\n\nThis deletion can remove the file from other synced devices.</string>
     <string name="device_status_connecting">Connecting to %s</string>
     <string name="device_status_connected">Connected to %s</string>
     <string name="device_status_no_address">No known address for the device</string>

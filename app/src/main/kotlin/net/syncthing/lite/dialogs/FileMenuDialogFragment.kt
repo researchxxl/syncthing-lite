@@ -1,5 +1,9 @@
 package net.syncthing.lite.dialogs
 
+import androidx.appcompat.app.AlertDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import net.syncthing.lite.R
 import androidx.appcompat.app.AppCompatActivity
 import android.content.Intent
 import android.os.Bundle
@@ -35,6 +39,7 @@ class FileMenuDialogFragment: BottomSheetDialogFragment() {
         }
     }
 
+    private var confirmation: AlertDialog? = null
     private lateinit var saveAsLauncher: ActivityResultLauncher<Intent>
 
     val fileSpec: DownloadFileSpec by lazy {
@@ -77,17 +82,34 @@ class FileMenuDialogFragment: BottomSheetDialogFragment() {
         }
 
         binding.deleteButton.setOnClickListener {
-            LibraryHandler(requireContext()).syncthingClient { syncthingClient ->
-                DeleteFileDialog(
-                    requireContext(),
-                    syncthingClient,
-                    fileSpec.folder,
-                    fileSpec.path
-                ) { dismiss() }.show()
-            }
+            if (confirmation != null) return@setOnClickListener
+            val context = requireContext()
+            confirmation = AlertDialog.Builder(context)
+                .setTitle(R.string.dialog_delete_shared_title)
+                .setMessage(getString(R.string.dialog_delete_shared_message, fileSpec.folder, fileSpec.path))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.dialog_file_delete) { _, _ ->
+                    LibraryHandler(context).syncthingClient { client ->
+                        withContext(Dispatchers.Main.immediate) {
+                            if (isAdded && view === binding.root) {
+                                DeleteFileDialog(context, client, fileSpec.folder, fileSpec.path) {
+                                    dismissAllowingStateLoss()
+                                }.show()
+                            }
+                        }
+                    }
+                }
+                .setOnDismissListener { confirmation = null }
+                .show()
         }
 
         return binding.root
+    }
+
+    override fun onDestroyView() {
+        confirmation?.dismiss()
+        confirmation = null
+        super.onDestroyView()
     }
 
     fun show(fragmentManager: FragmentManager) {
